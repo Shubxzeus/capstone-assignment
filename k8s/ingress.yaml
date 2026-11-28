@@ -1,0 +1,19 @@
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: opspilot-ingress
+  namespace: opspilot
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: opspilot.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: opspilot-frontend-service
+                port:
+                  number: 80

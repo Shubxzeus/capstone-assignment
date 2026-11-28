@@ -1,0 +1,17 @@
+
+services:
+  backend:
+    build: ./backend
+    container_name: opspilot-backend-compose
+    ports:
+      - "5001:5000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: opspilot-frontend-compose
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

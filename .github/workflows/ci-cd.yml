@@ -1,0 +1,52 @@
+
+name: OpsPilot CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm install
+
+      - name: Backend dependency security audit
+        working-directory: backend
+        run: npm audit --audit-level=high
+
+      - name: Build backend Docker image
+        run: docker build -t opspilot-backend:ci ./backend
+
+      - name: Build frontend Docker image
+        run: docker build -t opspilot-frontend:ci ./frontend
+
+      - name: Scan backend image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: opspilot-backend:ci
+          format: table
+          exit-code: '0'
+          severity: CRITICAL,HIGH
+
+      - name: Scan frontend image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: opspilot-frontend:ci
+          format: table
+          exit-code: '0'
+          severity: CRITICAL,HIGH

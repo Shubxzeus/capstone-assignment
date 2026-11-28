@@ -1,0 +1,42 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opspilot-frontend
+  namespace: opspilot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: opspilot-frontend
+  template:
+    metadata:
+      labels:
+        app: opspilot-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: capstone-assignment-frontend:v2
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opspilot-frontend-service
+  namespace: opspilot
+spec:
+  selector:
+    app: opspilot-frontend
+  ports:
+    - port: 80
+      targetPort: 80
+  type: NodePort
